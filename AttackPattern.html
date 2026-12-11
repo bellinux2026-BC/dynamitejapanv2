@@ -9,8 +9,8 @@
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;line-height:1.5}
 main{max-width:760px;margin:0 auto;padding:14px}
 h1{font-size:18px;margin:4px 0 2px}.sub{font-size:12px;color:var(--mut);margin:0 0 10px}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:8px;padding:10px 14px;min-height:42px}@media(max-width:520px){main{padding:8px}.cap{font-size:15px}.tabs button{flex:1 0 28%;padding:10px 6px}.ctl button{flex:1}.dots{width:100%;justify-content:center;margin:4px 0 0}}
+.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:6px;margin-bottom:10px}.tabs button{text-align:left}.tabs button b{display:inline-block;min-width:3.2em}
+button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:8px;padding:10px 14px;min-height:42px}@media(max-width:520px){main{padding:8px}.cap{font-size:15px}.ctl button{flex:1}.dots{width:100%;justify-content:center;margin:4px 0 0}}
 button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px}
 svg{width:100%;height:auto;display:block;border-radius:8px}
@@ -25,7 +25,7 @@ svg{width:100%;height:auto;display:block;border-radius:8px}
 .lg{display:flex;gap:12px;font-size:12px;color:var(--mut);margin-top:6px}.lg span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;background:var(--c)}
 </style></head><body><main>
 <h1>攻撃パターン解説アニメーション</h1>
-<p class="sub">自チーム 4-3-3（1DM＋2CMの逆三角形）。相手は4-4-2（赤）で、動きの説明は自チーム中心です。上が攻撃方向、下の自陣側は一部省略。全ケース共通：自チームはボールサイド（右）へ圧縮して数的優位をつくり、LWだけは逆サイドで待ち、LBは中央付近まで絞る</p>
+<p class="sub">フォーメーション：433（4123）</p>
 <div class="tabs" id="tabs"></div>
 <div class="card">
 <svg id="sv" viewBox="0 0 680 700"><defs><marker id="ar" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0L7,3.5L0,7z" fill="#fff"/></marker><marker id="ay" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0L7,3.5L0,7z" fill="#ffd84a"/></marker></defs>
@@ -36,14 +36,13 @@ svg{width:100%;height:auto;display:block;border-radius:8px}
 <div class="ctl"><button id="pp">▶ 再生</button><button id="pv">◀</button><button id="nx">▶</button><button id="rs">↺ 最初から</button><div class="dots" id="dots"></div></div>
 <div class="lg"><span style="--c:#2b6fe0">自チーム</span><span style="--c:#d6403a">相手</span><span style="--c:#ffd84a">パス／シュート</span><span style="--c:#fff">走る動き</span></div>
 </div>
-<p class="note" id="note"></p>
-<p class="note">※ 図の配置・タイミングは説明用の模式図です。「特定の位置」はPA右角の手前（外側レーン）と仮定しています。</p>
 </main>
 <script>
 const B={st:[400,215],lw:[90,260],rw:[600,290],cl:[370,345],cr:[480,345],dm:[430,420],lb:[320,455],rb:[575,435],c1:[395,495],c2:[495,495],gk:[360,660],
 d1:[250,185],d2:[335,185],d3:[420,185],d4:[505,185],m1:[280,250],m2:[360,250],m3:[440,250],m4:[520,250],f1:[390,305],f2:[470,305]};
 const L={st:'ST',lw:'LW',rw:'RW',cl:'CM',cr:'CM',dm:'DM',lb:'LB',rb:'RB',c1:'CB',c2:'CB',gk:'GK'};
 const N={st:'ST',lw:'LW',rw:'RW',cl:'左CM',cr:'右CM',dm:'DM',lb:'LB',rb:'RB',c1:'左CB',c2:'右CB',gk:'GK'};
+const T={'1-A':'サイドからクロス','1-B':'CB/SB間進入','2-A':'STからCMへ落とし、CMからサイドへの展開','2-B-1':'STが前を向き、CMが追い越す','2-B-2':'STが前を向き、サイドへの展開','3-A':'PA角から逆サイドへのクロス'};
 const RT=d=>({d1:[270,430-d],d2:[350,430-d],d3:[430,430-d],d4:[510,430-d],m1:[300,485-d],m2:[380,485-d],m3:[460,485-d],m4:[540,485-d],f1:[380,545-d],f2:[460,545-d]});
 const O2={...RT(0),st:[400,455],lw:[90,435],rw:[600,435],cl:[380,515],cr:[480,505],dm:[430,575],lb:[320,585],rb:[575,565],c1:[395,625],c2:[495,625],gk:[360,745]};
 const P2=[{c:'<b>保持</b>：DMがボールを持つ。全員ボールサイド（右）へ圧縮し、LWは逆サイドで待つ。STは相手MFとDFの間、ハーフウェイラインの少し先へ降りる。',b:'dm'},
@@ -97,7 +96,7 @@ function go(i){
 function hl(S){for(const id in pl)pl[id].classList.toggle('hl',S.has(id))}
 function load(k){stop();cs=k;pos={...B,...(C[k].o||{})};Object.assign(pos,C[k].s[0].m);br=C[k].s[0].b;bp=bpos();
  [...$('tabs').children].forEach(b=>b.classList.toggle('on',b.dataset.k===k));
- $('note').textContent=C[k].k;$('dots').innerHTML=C[k].s.map(()=>'<i></i>').join('');
+ $('dots').innerHTML=C[k].s.map(()=>'<i></i>').join('');
  for(const id in pos)mv(pl[id],pos[id]);mv($('ball'),bp);
  $('tr').innerHTML='';$('cap').innerHTML='<b>'+k+'</b>　'+C[k].n+'<br>▶ を押すと再生します。◀▶ で1ステップずつ確認できます。';st=-1;hl(new Set());$('sv').setAttribute('viewBox',C[k].v||'0 0 680 700');
  [...$('dots').children].forEach(d=>d.classList.remove('on'))}
@@ -108,6 +107,6 @@ $('pp').onclick=()=>tm?stop():play();
 $('nx').onclick=()=>{stop();step()};
 $('pv').onclick=()=>{stop();if(st<=0){load(cs);return}const t=st-1;load(cs);for(let i=0;i<=t;i++)go(i);};
 $('rs').onclick=()=>load(cs);
-for(const k in C){const b=document.createElement('button');$('tabs').appendChild(b);b.dataset.k=k;b.textContent=k;b.title=C[k].n;b.onclick=()=>load(k)}
+for(const k in C){const b=document.createElement('button');$('tabs').appendChild(b);b.dataset.k=k;b.innerHTML='<b>'+k+'</b>　'+T[k];b.onclick=()=>load(k)}
 load('1-A');
 </script></body></html>
