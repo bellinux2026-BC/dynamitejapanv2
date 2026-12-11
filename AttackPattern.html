@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>攻撃パターン解説アニメーション</title>
+<meta name="claude:search" content="4-3-3の攻撃パターン6種（クロス、ポケット侵入、縦パスと追い越し、落とし、ターン、逆サイドファークロス）をピッチ上で再生するサッカー戦術アニメーション。ステップ送り、再生、一時停止ができる。戦術ボード風。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f5f7;--fg:#1b1f24;--card:#fff;--ac:#1d6fd6;--mut:#5b6573;--bd:#d5d9df;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171b;--fg:#e9ecef;--card:#1e2329;--ac:#5aa2ff;--mut:#9aa5b1;--bd:#333b44}}
+:root[data-theme="dark"]{--bg:#14171b;--fg:#e9ecef;--card:#1e2329;--ac:#5aa2ff;--mut:#9aa5b1;--bd:#333b44}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;line-height:1.5}
+main{max-width:760px;margin:0 auto;padding:14px}
+h1{font-size:18px;margin:4px 0 2px}.sub{font-size:12px;color:var(--mut);margin:0 0 10px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:8px;padding:10px 14px;min-height:42px}@media(max-width:520px){main{padding:8px}.cap{font-size:15px}.tabs button{flex:1 0 28%;padding:10px 6px}.ctl button{flex:1}.dots{width:100%;justify-content:center;margin:4px 0 0}}
+button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px}
+svg{width:100%;height:auto;display:block;border-radius:8px}
+.cap{margin:10px 0 6px;min-height:68px;font-size:14px}.cap b{color:var(--ac)}
+.ctl{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.dots{display:flex;gap:5px;margin-left:auto}.dots i{width:9px;height:9px;border-radius:50%;background:var(--bd)}.dots i.on{background:var(--ac)}
+.note{font-size:12px;color:var(--mut);margin-top:8px}
+.p{transition:transform .9s ease-in-out}.red{opacity:.55}.hl circle{stroke:#ffd84a!important;stroke-width:4!important}.roles{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.roles span{font-size:12px;border:1px solid var(--bd);border-radius:6px;padding:2px 8px}.roles b{color:var(--ac)}
+.pl circle{stroke:#fff;stroke-width:1.5}.pl text{font-size:10px;fill:#fff;text-anchor:middle;dominant-baseline:central;font-weight:700;pointer-events:none}
+#ball{transition:transform .7s ease-in}
+.tr{animation:f .5s}@keyframes f{from{opacity:0}}
+.lg{display:flex;gap:12px;font-size:12px;color:var(--mut);margin-top:6px}.lg span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;background:var(--c)}
+</style></head><body><main>
+<h1>攻撃パターン解説アニメーション</h1>
+<p class="sub">自チーム 4-3-3（1DM＋2CMの逆三角形）。相手は4-4-2（赤）で、動きの説明は自チーム中心です。上が攻撃方向、下の自陣側は一部省略。全ケース共通：自チームはボールサイド（右）へ圧縮して数的優位をつくり、LWだけは逆サイドで待ち、LBは中央付近まで絞る</p>
+<div class="tabs" id="tabs"></div>
+<div class="card">
+<svg id="sv" viewBox="0 0 680 700"><defs><marker id="ar" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0L7,3.5L0,7z" fill="#fff"/></marker><marker id="ay" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0L7,3.5L0,7z" fill="#ffd84a"/></marker></defs>
+<rect width="680" height="780" fill="#2f8f4e"/>
+<g stroke="#fff" stroke-width="2" fill="none" opacity=".85"><rect x="2" y="2" width="676" height="776"/><rect x="138" y="2" width="404" height="165"/><rect x="248" y="2" width="184" height="55"/><path d="M270,167A70,70 0 0 0 410,167"/><line x1="0" y1="520" x2="680" y2="520"/><circle cx="340" cy="520" r="91"/><rect x="300" y="-6" width="80" height="8" stroke-width="3"/></g>
+<circle cx="340" cy="112" r="3" fill="#fff"/><g id="tr"></g><g id="pls"></g><circle id="ball" r="6" fill="#fff" stroke="#111" stroke-width="2"/></svg>
+<div class="cap" id="cap"></div>
+<div class="ctl"><button id="pp">▶ 再生</button><button id="pv">◀</button><button id="nx">▶</button><button id="rs">↺ 最初から</button><div class="dots" id="dots"></div></div>
+<div class="lg"><span style="--c:#2b6fe0">自チーム</span><span style="--c:#d6403a">相手</span><span style="--c:#ffd84a">パス／シュート</span><span style="--c:#fff">走る動き</span></div>
+</div>
+<p class="note" id="note"></p>
+<p class="note">※ 図の配置・タイミングは説明用の模式図です。「特定の位置」はPA右角の手前（外側レーン）と仮定しています。</p>
+</main>
+<script>
+const B={st:[400,215],lw:[90,260],rw:[600,290],cl:[370,345],cr:[480,345],dm:[430,420],lb:[320,455],rb:[575,435],c1:[395,495],c2:[495,495],gk:[360,660],
+d1:[250,185],d2:[335,185],d3:[420,185],d4:[505,185],m1:[280,250],m2:[360,250],m3:[440,250],m4:[520,250],f1:[390,305],f2:[470,305]};
+const L={st:'ST',lw:'LW',rw:'RW',cl:'CM',cr:'CM',dm:'DM',lb:'LB',rb:'RB',c1:'CB',c2:'CB',gk:'GK'};
+const N={st:'ST',lw:'LW',rw:'RW',cl:'左CM',cr:'右CM',dm:'DM',lb:'LB',rb:'RB',c1:'左CB',c2:'右CB',gk:'GK'};
+const RT=d=>({d1:[270,430-d],d2:[350,430-d],d3:[430,430-d],d4:[510,430-d],m1:[300,485-d],m2:[380,485-d],m3:[460,485-d],m4:[540,485-d],f1:[380,545-d],f2:[460,545-d]});
+const O2={...RT(0),st:[400,455],lw:[90,435],rw:[600,435],cl:[380,515],cr:[480,505],dm:[430,575],lb:[320,585],rb:[575,565],c1:[395,625],c2:[495,625],gk:[360,745]};
+const P2=[{c:'<b>保持</b>：DMがボールを持つ。全員ボールサイド（右）へ圧縮し、LWは逆サイドで待つ。STは相手MFとDFの間、ハーフウェイラインの少し先へ降りる。',b:'dm'},
+{c:'<b>縦パス</b>：DMからSTへ。STは相手CBを背負って受ける。両CMはSTの近くへサポート。',b:'st',m:{cl:[395,500],cr:[465,495]}}];
+const T2={c:'<b>前を向く</b>：STが自分でターンして前を向く。両ウイングは相手最終ラインと同じ高さで構え、裏へ走る姿勢を見せてDFラインを下げさせる。',m:{...RT(30),st:[400,438],rw:[595,405],lw:[200,405]}};
+const C={
+'1-A':{n:'WG/SBが外側レーンで保持 → クロス',k:'ポイント：クロスの前にニア（ST）・ファー（LW）・PA手前（右CM）へ枚数をかける。クロスの瞬間、STとLWは相手最終ラインと同じ高さか手前（オフサイドにならない位置）。',s:[
+{c:'<b>保持</b>：RWが外側レーン（PA右角の手前）でボールを持つ。',m:{rw:[600,260]},b:'rw'},
+{c:'<b>枚数をかける</b>：STはニア、LWはファー、右CMはPA手前へ。STとLWは相手最終ラインと同じ高さで待つ。DM・CBは後方に残る。',m:{d1:[270,138],d2:[345,138],d3:[420,138],d4:[510,142],m4:[550,235],st:[400,142],lw:[270,144],cr:[450,178]}},
+{c:'<b>クロス</b>：RWからニアのSTへ。',b:'st',m:{d1:[270,120],d2:[345,120],d3:[420,120],d4:[510,125],st:[400,124]}}]},
+'1-B':{n:'CMがポケットへ走る → スルーパス → エンドライン際からクロス',k:'ポイント：CMの走り出しとパスのタイミングを合わせる。パスの瞬間、CMは相手最終ラインより手前（オフサイドでない位置）から走り出す。',s:[
+{c:'<b>保持</b>：RWが外側レーンで保持。右CMは相手CBとSBの間（ポケット）の手前で待つ。',m:{rw:[600,260]},b:'rw'},
+{c:'<b>ポケットへ走る</b>：右CMが相手CBとSBの間へ斜めに走り出す。相手最終ラインより手前の位置から。STは中央でDFを引き付ける。',m:{cr:[462,195],d4:[530,200],st:[380,195]}},
+{c:'<b>スルーパス</b>：RWから、ポケットの奥（エンドライン際）のスペースへ。',b:[490,60]},
+{c:'<b>エンドライン際まで走り込む</b>：右CMがポケットの奥まで走ってボールに追いつく。STはPA中央、LWはファーへ。DFラインはゴール前まで下がる。',b:'cr',m:{cr:[490,28],st:[385,132],lw:[270,130],d1:[270,125],d2:[350,125],d3:[420,125],d4:[525,70]}},
+{c:'<b>クロス</b>：エンドライン際から、右CMがマイナス気味にPA中央のSTへ折り返す。',b:'st',m:{st:[385,128],d1:[270,120],d2:[350,120],d3:[420,120],d4:[515,55]}}]},
+'2-A':{n:'STに縦パス → 前を向いたCMへ落とす → CMからWGへスルーパス',o:O2,v:'0 0 680 780',k:'ポイント：STが相手CBを背負って簡単に失わないこと。落とし先のCMは前向きで受け、WGは相手最終ラインと同じ高さからスタートする（オフサイド回避）。',s:[...P2,
+{c:'<b>落とし</b>：STが、前を向いた状態の右CMへ落とす。RWは相手最終ラインと同じ高さで構える。',b:'cr',m:{cr:[460,490],rw:[598,433]}},
+{c:'<b>スルーパス</b>：右CMからRWの前のスペースへ。RWは相手SBの背後へ走り出して受ける。',b:[590,335],m:{...RT(60),rw:[590,378],st:[410,392]}}]},
+'2-B-1':{n:'STが前を向く → CMがSTを追い越す → STからCMへスルーパス',o:O2,v:'0 0 680 780',k:'ポイント：追い越すCMは、STがターンする瞬間にスタートする。パスの瞬間、CMは相手最終ラインより手前。',s:[...P2,T2,
+{c:'<b>追い越し</b>：右CMがSTの外側を追い越して前へ走る。',m:{...RT(60),cr:[470,385]}},
+{c:'<b>スルーパス</b>：STから、追い越した右CMの前のスペースへ。',b:[470,335],m:{...RT(70),cr:[470,368]}}]},
+'2-B-2':{n:'STが前を向く → STからWGへスルーパス',o:O2,v:'0 0 680 780',k:'ポイント：WGが相手SBの背後へ走るタイミングと、STのパスを合わせる。パスの瞬間、WGは相手最終ラインと同じ高さか手前。',s:[...P2,T2,
+{c:'<b>WGが動き出す</b>：RWが相手SBの背後を狙い、最終ラインと同じ高さまで出る。',m:{...RT(60),rw:[590,375]}},
+{c:'<b>スルーパス</b>：STからRWの前のスペースへ。RWが走って受ける。',b:[590,330],m:{...RT(70),rw:[590,368]}}]},
+'3-A':{n:'PA角で保持 → 逆サイドのファーへクロス',k:'ポイント：相手がボールサイドへ寄っているほど、逆サイドのファーが空く。LWは相手最終ラインと同じ高さで、DFの死角から入る。',s:[
+{c:'<b>保持</b>：RWがPA右角でボールを持つ。',m:{rw:[550,185],d4:[520,175],d3:[440,165],d2:[365,160],d1:[290,165],m4:[545,235],m3:[460,235]},b:'rw'},
+{c:'<b>ファーへ入る</b>：LWがDFの死角からファーへ。STはニアで引き付け、右CMはPA手前へ。',m:{lw:[250,128],st:[395,126],cr:[455,175],d1:[290,125],d2:[365,122],d3:[440,125],d4:[520,135]}},
+{c:'<b>逆サイドへクロス</b>：RWからファーのLWへ。',b:'lw',m:{lw:[250,125],d1:[295,124]}}]}};
+const ns='http://www.w3.org/2000/svg',$=id=>document.getElementById(id);
+const el=(t,a,p)=>{const e=document.createElementNS(ns,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const pl={};
+for(const id in B){const red=/^[dmf]\d/.test(id);const g=el('g',{class:'p pl'+(red?' red':'')},$('pls'));el('circle',{r:13,fill:red?'#d6403a':'#2b6fe0'},g);const t=el('text',{},g);t.textContent=red?'':L[id];pl[id]=g}
+let cs,pos,br,bp,st,tm=null;
+const mv=(e,p)=>e.style.transform=`translate(${p[0]}px,${p[1]}px)`;
+function bpos(){return br==='goal'?[340,8]:Array.isArray(br)?br:pos[br]}
+function go(i){
+ const s=C[cs].s[i],old={...pos},ob=bp;st=i;$('tr').innerHTML='';
+ if(s.m)Object.assign(pos,s.m);
+ if(s.b!==undefined)br=s.b;
+ bp=bpos();
+ for(const id in pos){mv(pl[id],pos[id]);const a=old[id],b=pos[id];
+  if(Math.hypot(a[0]-b[0],a[1]-b[1])>25&&!/^[dmf]\d/.test(id)||(/^[dmf]\d/.test(id)&&Math.hypot(a[0]-b[0],a[1]-b[1])>30))
+   el('line',{class:'tr',x1:a[0],y1:a[1],x2:b[0]+(a[0]-b[0])*.12,y2:b[1]+(a[1]-b[1])*.12,stroke:/^[dmf]\d/.test(id)?'#ffb3ae':'#fff','stroke-width':2.5,'stroke-dasharray':'2 5','stroke-linecap':'round','marker-end':'url(#ar)'},$('tr'))}
+ if(ob&&(Math.hypot(ob[0]-bp[0],ob[1]-bp[1])>20))el('line',{class:'tr',x1:ob[0],y1:ob[1],x2:bp[0],y2:bp[1],stroke:'#ffd84a','stroke-width':3.5,'marker-end':'url(#ay)'},$('tr'));
+ mv($('ball'),bp);
+ $('cap').innerHTML=`<b>${i+1}/${C[cs].s.length}</b>　${s.c}`;
+ [...$('dots').children].forEach((d,j)=>d.classList.toggle('on',j<=i));
+ {const S=new Set();for(const id in pos)if(!/^[dmf]\d/.test(id)&&Math.hypot(old[id][0]-pos[id][0],old[id][1]-pos[id][1])>25)S.add(id);if(typeof br==='string'&&pl[br])S.add(br);hl(S)}
+}
+function hl(S){for(const id in pl)pl[id].classList.toggle('hl',S.has(id))}
+function load(k){stop();cs=k;pos={...B,...(C[k].o||{})};Object.assign(pos,C[k].s[0].m);br=C[k].s[0].b;bp=bpos();
+ [...$('tabs').children].forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+ $('note').textContent=C[k].k;$('dots').innerHTML=C[k].s.map(()=>'<i></i>').join('');
+ for(const id in pos)mv(pl[id],pos[id]);mv($('ball'),bp);
+ $('tr').innerHTML='';$('cap').innerHTML='<b>'+k+'</b>　'+C[k].n+'<br>▶ を押すと再生します。◀▶ で1ステップずつ確認できます。';st=-1;hl(new Set());$('sv').setAttribute('viewBox',C[k].v||'0 0 680 700');
+ [...$('dots').children].forEach(d=>d.classList.remove('on'))}
+function stop(){clearInterval(tm);tm=null;$('pp').textContent='▶ 再生'}
+function play(){if(st>=C[cs].s.length-1)load(cs);$('pp').textContent='⏸ 一時停止';step();tm=setInterval(()=>{if(st>=C[cs].s.length-1)stop();else step()},3200)}
+function step(){if(st<C[cs].s.length-1)go(st+1);if(st>=C[cs].s.length-1&&tm===null)stop()}
+$('pp').onclick=()=>tm?stop():play();
+$('nx').onclick=()=>{stop();step()};
+$('pv').onclick=()=>{stop();if(st<=0){load(cs);return}const t=st-1;load(cs);for(let i=0;i<=t;i++)go(i);};
+$('rs').onclick=()=>load(cs);
+for(const k in C){const b=document.createElement('button');$('tabs').appendChild(b);b.dataset.k=k;b.textContent=k;b.title=C[k].n;b.onclick=()=>load(k)}
+load('1-A');
+</script></body></html>
